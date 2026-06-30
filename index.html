@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DoodleDone: Cozy Study Desk</title>
+  <meta name="description" content="An immersive wooden study desk productivity app with a sketched notebook, animated Doodle companion, Pomodoro, tasks, habits, calendar, and playful desk objects.">
+  
+  <!-- Fonts and Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@400..700&family=Patrick+Hand&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body class="light-mode" id="desk-body">
+
+  <div class="ambient-overlay" aria-hidden="true"></div>
+
+  <section class="desk-window" id="window-frame" title="Click to change weather" aria-label="Study window weather scene">
+    <div class="window-copy">
+      <p class="window-kicker">DoodleDone study desk</p>
+      <h1>Plan the day from one clear desk.</h1>
+      <p>Add tasks in the command card below, then track them in Tasks, Board, Calendar, and Stats.</p>
+    </div>
+    <div class="window-sill"></div>
+    <div class="weather-bg" id="weather-bg">
+      <div class="sun-moon" id="sun-moon"></div>
+      <div class="cloud cloud-one"></div>
+      <div class="cloud cloud-two"></div>
+      <div class="stars-layer"></div>
+      <div class="rain-layer" id="rain-layer"></div>
+    </div>
+  </section>
+
+  <button class="desk-lamp" id="desk-lamp" title="Toggle desk lamp" aria-label="Toggle desk lamp">
+    <span class="lamp-shade"></span>
+    <span class="lamp-neck"></span>
+    <span class="lamp-base"></span>
+    <span class="lamp-light" id="lamp-light"></span>
+  </button>
+
+  <div class="book-stack" aria-label="Desk books">
+    <button class="desk-book book-stats" id="book-stats">Stats</button>
+    <button class="desk-book book-habits" id="book-habits">Habits</button>
+    <button class="desk-book book-achievements" id="book-achievements">Wins</button>
+  </div>
+
+  <div class="stationery-scatter" aria-hidden="true">
+    <span class="paperclip clip-one"></span>
+    <span class="paperclip clip-two"></span>
+    <span class="washi-tape"></span>
+    <span class="eraser-object"></span>
+  </div>
+
+  <div class="cozy-desk-layout">
+    
+    <!-- LEFT PANEL: Add Tasks Form & Login & Watch (Always Visible) -->
+    <aside class="desk-sidebar-left">
+      
+      <!-- Student ID Card (Google Authentication) -->
+      <div class="sketch-id-card" id="login-id-card">
+        <div class="id-header">STUDENT DATABASE CARD</div>
+        <div class="id-body">
+          <div class="id-photo-frame" id="id-photo-frame">
+            <span class="material-icons-outlined">account_circle</span>
+          </div>
+          <div class="id-info">
+            <span class="id-name" id="id-name">Guest Student</span>
+            <span class="id-email" id="id-email">Offline Session</span>
+          </div>
+        </div>
+        <button class="sketch-btn" id="google-login-btn">Link Google Account</button>
+      </div>
+
+      <!-- MAIN ADD TASK FORM CARD (Highly Visible) -->
+      <div class="add-task-card hand-drawn-border">
+        <div class="section-label">Step 1</div>
+        <h3>Add a task</h3>
+        <p class="field-help">Type the task, choose time/scope, then press Add Task. Voice is optional.</p>
+        <form class="task-form-sketch" id="task-form">
+          <div class="form-group">
+            <label for="task-title">Task Name</label>
+            <input type="text" id="task-title" placeholder="e.g. Build Google App" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="task-deadline">Deadline Time</label>
+              <input type="time" id="task-deadline" required>
+            </div>
+            <div class="form-group">
+              <label for="task-scope">Category Scope</label>
+              <select id="task-scope">
+                <option value="daily" selected>Daily Goal</option>
+                <option value="monthly">Monthly Goal</option>
+                <option value="quarterly">Quarterly Goal</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="task-duration">Estimated Duration</label>
+              <select id="task-duration">
+                <option value="15">15 mins</option>
+                <option value="30" selected>30 mins</option>
+                <option value="60">1 hour</option>
+                <option value="120">2 hours</option>
+              </select>
+            </div>
+            <button type="submit" class="submit-task-btn">Add Task</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Smart Watch Widget -->
+      <div class="smart-watch-panel" id="smart-watch">
+        <div class="watch-body-casing">
+          <div class="watch-display">
+            <div class="display-header">
+              <span class="time-lbl">19:54</span>
+              <span class="material-icons-outlined heart-icon">favorite</span>
+            </div>
+            <div class="display-graph">
+              <svg viewBox="0 0 100 30" width="100%" height="25" class="heart-pulse-svg">
+                <path class="pulse-line" d="M0,15 L35,15 L40,5 L45,25 L50,15 L55,15 L60,5 L65,25 L70,15 L100,15" stroke="#333" fill="none" />
+              </svg>
+            </div>
+            <div class="display-stats">
+              <div class="watch-stat"><span class="label">PULSE</span><span class="val" id="watch-hr-val">74 BPM</span></div>
+              <div class="watch-stat"><span class="label">STRESS</span><span class="val" id="watch-stress-val">Normal</span></div>
+            </div>
+            <button class="watch-action-btn" id="stress-trigger-btn">SPIKE STRESS</button>
+          </div>
+        </div>
+        <div class="watch-strap strap-top"></div>
+        <div class="watch-strap strap-bottom"></div>
+      </div>
+
+    </aside>
+
+    <!-- RIGHT PANEL: Main Ruled Notebook & Analytics (Interactive Tabs) -->
+    <main class="desk-workspace-right">
+      
+      <!-- Top header bar on desk -->
+      <div class="desk-main-header">
+        <div class="header-logo-text">
+          <h1 class="logo-title"><span class="highlight">DoodleDone</span></h1>
+          <p class="logo-sub">Your Cozy Workspace & Deadline Companion</p>
+        </div>
+
+        <div class="desk-widgets-row">
+          <!-- Steaming Coffee Mug (Sketched) -->
+          <div class="sketch-coffee-mug" id="coffee-mug" title="Sip coffee">
+            <div class="mug-steam" id="mug-steam"><span class="steam-particle">~</span><span class="steam-particle">~</span></div>
+            <div class="mug-rim"><div class="coffee-liquid" id="coffee-stain"></div></div>
+            <div class="mug-body"></div>
+          </div>
+          <!-- Voice Mic -->
+          <button class="mic-doodle-btn" id="voice-btn" title="Speak one task once, for example: revise math at 6 PM" aria-label="Add task by voice">
+            <span class="material-icons-outlined">mic</span>
+          </button>
+          <!-- Panic Resolver -->
+          <button class="red-panic-btn" id="panic-btn">PANIC SOLVER</button>
+        </div>
+      </div>
+
+      <!-- Notebook Tabs Navigation -->
+      <div class="notion-tabs-nav">
+        <button class="notion-tab active" data-tab="tab-tasks">Tasks</button>
+        <button class="notion-tab" data-tab="tab-board">Kanban</button>
+        <button class="notion-tab" data-tab="tab-notes">Notion Docs</button>
+        <button class="notion-tab" data-tab="tab-db">Database Grid</button>
+      </div>
+
+      <!-- Center Notebook Container -->
+      <div class="notebook-workspace" id="notebook">
+        
+        <!-- Left Page: Assistant & Focus -->
+        <div class="notebook-page page-left">
+          <div class="hand-drawn-border">
+            <div class="page-meta">
+              <span class="doodle-date" id="notebook-date">June 25, 2026</span>
+              <span class="doodle-label">LOG #8662</span>
+            </div>
+
+            <div class="notebook-task-dock" id="notebook-task-dock">
+              <div class="dock-caption">Task command card</div>
+            </div>
+
+            <!-- Doodle AI companion sitting -->
+            <div class="doodle-sitting-box">
+              <div class="doodle-container">
+                <svg id="doodle-character" viewBox="0 0 200 200" width="85" height="85">
+                  <ellipse cx="100" cy="170" rx="30" ry="5" fill="rgba(0,0,0,0.1)"/>
+                  <path id="doodle-body" d="M 100,60 C 125,60 145,75 145,110 C 145,145 125,160 100,160 C 75,160 55,145 55,110 C 55,75 75,60 100,60 Z" />
+                  <g id="doodle-eyes">
+                    <circle cx="85" cy="100" r="7" fill="white" stroke="#333" stroke-width="2"/>
+                    <circle id="pupil-left" cx="86" cy="100" r="2.5" fill="#333"/>
+                    <circle cx="115" cy="100" r="7" fill="white" stroke="#333" stroke-width="2"/>
+                    <circle id="pupil-right" cx="114" cy="100" r="2.5" fill="#333"/>
+                  </g>
+                  <path id="doodle-mouth" d="M 90,125 Q 100,132 110,125" fill="none" stroke="#333" stroke-width="3"/>
+                  <path id="doodle-left-leg" d="M 85,158 L 85,178 Q 85,183 90,183" fill="none" stroke="#333" stroke-width="3.5"/>
+                  <path id="doodle-right-leg" d="M 115,158 L 115,178 Q 115,183 120,183" fill="none" stroke="#333" stroke-width="3.5"/>
+                </svg>
+                <div class="chat-bubble" id="doodle-bubble">
+                  "Hi, I am Doodle. Write a task on this page and I will keep the schedule from exploding."
+                </div>
+              </div>
+            </div>
+
+            <!-- Pomodoro timer -->
+            <div class="pomo-sketch-container">
+              <h3>Focus Kitchen Timer</h3>
+              <div class="pomo-layout">
+                <div class="pomo-dial" id="pomo-dial">
+                  <div class="dial-num num-0">0</div>
+                  <div class="dial-num num-15">15</div>
+                  <div class="dial-num num-30">30</div>
+                  <div class="dial-num num-45">45</div>
+                  <div class="dial-arrow">▲</div>
+                </div>
+                <div class="pomo-controls">
+                  <span class="digital-time" id="pomo-time">25:00</span>
+                  <div class="pomo-row">
+                    <button class="sketch-btn" id="pomo-play">Start</button>
+                    <button class="sketch-btn" id="pomo-clear">Reset</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="gemini-settings">
+              <h4>Google Gemini Activation</h4>
+              <div class="api-row">
+                <input type="password" id="gemini-key" placeholder="Gemini API Key...">
+                <button class="sketch-btn" id="save-key-btn">Activate</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Page: Dynamic Notion Tabs contents -->
+        <div class="notebook-page page-right">
+          
+          <!-- TAB 1: Tasks List -->
+          <div class="tab-content active" id="tab-tasks">
+            <div class="panic-meter-box">
+              <div class="meter-lbls">
+                <span>Deadline Panic Index:</span>
+                <strong id="panic-index-num">0%</strong>
+              </div>
+              <div class="meter-track"><div class="meter-bar" id="panic-meter-fill"></div></div>
+            </div>
+
+            <div class="section-label">Step 2</div>
+            <h3>Tasks already added</h3>
+            <p class="field-help">This is the live list. Check items off here, or drag them on the Board tab.</p>
+            <div class="ruled-lines-wrapper">
+              <ul class="task-list-rows" id="task-list">
+                <!-- Render task lines -->
+              </ul>
+            </div>
+
+            <div class="gcal-doodle-sync">
+              <div class="gcal-header">
+                <span class="material-icons-outlined">event</span>
+                <h4>Google Calendar Hourly Map</h4>
+                <span class="sync-dot">Synced</span>
+              </div>
+              <div class="gcal-timeline" id="calendar-grid">
+                <!-- Sync hours -->
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Kanban Board -->
+          <div class="tab-content" id="tab-board">
+            <h2>Workspace Kanban</h2>
+            <div class="kanban-desk-board">
+              <div class="kanban-column" id="col-todo" data-status="todo">
+                <h3>To Do</h3>
+                <div class="kanban-cards-container"></div>
+              </div>
+              <div class="kanban-column" id="col-progress" data-status="progress">
+                <h3>Doing</h3>
+                <div class="kanban-cards-container"></div>
+              </div>
+              <div class="kanban-column" id="col-done" data-status="done">
+                <h3>Done</h3>
+                <div class="kanban-cards-container"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Doc Notes Editor -->
+          <div class="tab-content" id="tab-notes">
+            <h2>Cozy Notion Doc</h2>
+            <p class="editor-tip">Type <strong>/</strong> to trigger formatting dropdown</p>
+            <div class="notion-rich-editor-wrapper">
+              <textarea id="notion-doc-textarea" placeholder="Start typing your notes..."></textarea>
+              <div class="slash-commands-dropdown" id="slash-dropdown" style="display: none;">
+                <div class="slash-item" data-insert="/h1 ">Heading 1</div>
+                <div class="slash-item" data-insert="/todo [ ] ">To-Do checkbox</div>
+                <div class="slash-item" data-insert="/bullet - ">Bullet list</div>
+                <div class="slash-item" data-insert="/code ```\n\n```">Code snippet</div>
+              </div>
+            </div>
+            <button class="sketch-btn" id="save-notes-btn">Sync Notes</button>
+          </div>
+
+          <!-- TAB 4: Database Grid -->
+          <div class="tab-content" id="tab-db">
+            <div class="db-header-bar">
+              <h2>Database view</h2>
+              <div class="db-controls">
+                <input type="text" id="db-search" placeholder="Search tasks...">
+                <button class="sketch-btn" id="db-sort-btn">Sort Time</button>
+              </div>
+            </div>
+            <table class="notion-database-grid">
+              <thead>
+                <tr>
+                  <th>Task Title</th>
+                  <th>Deadline</th>
+                  <th>Scope</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="db-tbody">
+                <!-- Render database tasks -->
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- BOTTOM ROW IN WORKSPACE: Analytics progress & Plant pots -->
+      <div class="desk-workspace-bottom-widgets">
+        
+        <!-- Goal Progress Analytics -->
+        <div class="stats-board-card hand-drawn-border">
+          <h3>Goal Completion Stats</h3>
+          <div class="stat-grid-row">
+            <div class="stat-progress-item">
+              <div class="stat-lbls"><span>Daily Goals:</span><strong id="stat-daily-pct">0%</strong></div>
+              <div class="progress-track"><div class="progress-bar" id="bar-daily"></div></div>
+            </div>
+            <div class="stat-progress-item">
+              <div class="stat-lbls"><span>Monthly Goals:</span><strong id="stat-monthly-pct">0%</strong></div>
+              <div class="progress-track"><div class="progress-bar" id="bar-monthly"></div></div>
+            </div>
+            <div class="stat-progress-item">
+              <div class="stat-lbls"><span>Quarterly Goals:</span><strong id="stat-quarterly-pct">0%</strong></div>
+              <div class="progress-track"><div class="progress-bar" id="bar-quarterly"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Growth plantpot -->
+        <div class="plant-pot-card hand-drawn-border" id="plant-pot">
+          <h3>Desk Plant Growth</h3>
+          <div class="plant-pot-holder">
+            <svg viewBox="0 0 100 100" width="70" height="70" id="plant-svg">
+              <path d="M 50,90 Q 50,60 50,30" stroke="#333" stroke-width="4.5" fill="none"/>
+              <ellipse cx="50" cy="85" rx="18" ry="4" fill="none" stroke="#333" stroke-width="2"/>
+              <path id="leaf-1" class="leaf" d="M 50,60 Q 30,50 20,60 Q 35,70 50,60" fill="none" stroke="#333" stroke-width="2"/>
+              <path id="leaf-2" class="leaf" d="M 50,50 Q 70,40 80,50 Q 65,60 50,50" fill="none" stroke="#333" stroke-width="2"/>
+              <path id="leaf-3" class="leaf" d="M 50,35 Q 35,15 50,5 Q 65,15 50,35" fill="none" stroke="#333" stroke-width="2" style="display: none;"/>
+              <path id="leaf-4" class="leaf" d="M 50,45 Q 25,30 15,40 Q 30,50 50,45" fill="none" stroke="#333" stroke-width="2" style="display: none;"/>
+              <path id="leaf-5" class="leaf" d="M 50,40 Q 75,25 85,35 Q 70,45 50,40" fill="none" stroke="#333" stroke-width="2" style="display: none;"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Habit Tracker Grid -->
+        <div class="sticky-note yellow-note">
+          <div class="sticky-pin">📌</div>
+          <h4>Habit Box Checklist</h4>
+          <div class="habit-boxes-grid" id="habit-grid"></div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Drawing canvas overlay to support click-spawning doodles -->
+  <canvas class="doodle-click-canvas" id="canvas-overlay"></canvas>
+
+  <!-- Drag-able Pencil lying on the desk -->
+  <div class="pencil-object" id="pencil-object" title="Drag me to cross tasks!">✏️</div>
+
+  <!-- Panic Modal -->
+  <div class="modal-backdrop" id="panic-modal" style="display: none;">
+    <div class="modal-popup-content hand-drawn-border">
+      <h2>🚨 The Life Saver Salvage Plan</h2>
+      <p>Your current schedules and health index suggest a massive time crunch! Here is Doodle's dynamic, hourly breakdown to salvage your day:</p>
+      <div class="panic-schedule-output" id="panic-schedule-output"></div>
+      <button class="sketch-btn" id="close-panic-modal">Apply & Close</button>
+    </div>
+  </div>
+
+  <!-- Stats / Habits Modal -->
+  <div class="modal-backdrop" id="books-modal" style="display: none;">
+    <div class="modal-popup-content hand-drawn-border">
+      <h2 id="books-modal-title">Book Details</h2>
+      <div id="books-modal-body"></div>
+      <button class="sketch-btn" id="close-books-modal">Close Book</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
